@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>My Blog</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<header>
+    <nav>
+        <div class="nav-brand">
+            <a th:href="@{/}">My Blog</a>
+        </div>
+        <div class="nav-links" sec:authorize="isAuthenticated()">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/my-posts}">My Posts</a>
+            <a th:href="@{/create-post}">New Post</a>
+            <span sec:authentication="name"></span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <h3>Active Users</h3>
+        <ul>
+            <li th:each="u : ${activeUsers}">
+                <a th:href="@{/user/{username}/posts(username=${u.username})}" th:text="${u.username}"></a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="content">
+        <h2>Latest Blog Posts</h2>
+
+        <div th:if="${#lists.isEmpty(posts)}" class="no-posts">
+            <p>No posts available yet. <a th:href="@{/create-post}">Create the first post!</a></p>
+        </div>
+
+        <div th:each="p : ${posts}" class="post">
+            <h3 th:text="${p.title}"></h3>
+            <p class="post-meta">
+                By <a th:href="@{/user/{username}/posts(username=${p.author.username})}" th:text="${p.author.username}"></a>
+                on <span th:text="${#temporals.format(p.created, 'MMM dd, yyyy HH:mm')}"></span>
+            </p>
+            <p th:text="${p.content}"></p>
+            <hr/>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="layout">
+<head>
+    <title>My Blog</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<header>
+    <nav>
+        <div class="nav-brand">
+            <a th:href="@{/}">My Blog</a>
+        </div>
+        <div class="nav-links" sec:authorize="isAuthenticated()">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/my-posts}">My Posts</a>
+            <a th:href="@{/create-post}">New Post</a>
+            <span sec:authentication="name"></span>
+            <form th:action="@{/logout}" method="post" style="display: inline;">
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+    </nav>
+</header>
+
+<div class="container">
+    <aside class="sidebar">
+        <h3>Active Users</h3>
+        <ul>
+            <li th:each="u : ${activeUsers}">
+                <span th:text="${u}"></span>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="content" th:insert="~{::body}">
+        <!-- Content will be inserted here -->
+    </main>
+</div>
+</body>
+</html>
